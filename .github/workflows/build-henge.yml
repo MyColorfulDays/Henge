@@ -46,6 +46,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Leviidev/Husk
+          ref: d5a95632204dfb228b45d9eb4b8945322272b721
           path: Husk
 
       - name: Cache Husk's sources and prebuilt iOS pieces
@@ -65,6 +66,15 @@ jobs:
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
             rustup target add aarch64-apple-ios
           }
+
+      - name: Test JIT eviction in both modes
+        working-directory: Henge
+        run: |
+          ulimit -s 65520
+          make -j2 build/test_jit build/test_jit_region
+          build/test_jit_region
+          HV_JIT_SEGMENTS=1 build/test_jit
+          HV_JIT_SEGMENTS=8 build/test_jit
 
       # build_ios.sh builds from third_party/build/<name>; the sources are
       # fetched by fetch_sources.sh, which Husk's own ci_build.sh runs first.
@@ -106,15 +116,4 @@ jobs:
         with:
           name: Henge-ipa-${{ github.sha }}
           path: /Users/runner/Desktop/Henge.ipa
-          if-no-files-found: error
-
-      - name: Package Henge.tipa
-        working-directory: Henge
-        run: zsh ios/scripts/package_ipa.sh --trollstore
-
-      - name: Upload Henge.tipa
-        uses: actions/upload-artifact@v4
-        with:
-          name: Henge-tipa-${{ github.sha }}
-          path: /Users/runner/Desktop/Henge.tipa
           if-no-files-found: error
