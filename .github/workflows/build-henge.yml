@@ -13,8 +13,10 @@
 
 name: Build Henge IPA
 
-# Manual only (Actions tab > Build Henge IPA > Run workflow): pushes to main don't build an IPA.
+# Build on updates to the benchmark branch, or on a manual dispatch.
 on:
+  push:
+    branches: [bench/jit-cache-ipad]
   workflow_dispatch: {}
 
 env:
